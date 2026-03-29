@@ -82,7 +82,7 @@ Supervisor Agent
 ### Installation
 
 ```bash
-git clone git clone https://github.com/DSJamwal2004/ai-money-mentor.git
+git clone https://github.com/DSJamwal2004/ai-money-mentor.git
 cd ai-money-mentor
 npm install
 npm run dev
@@ -170,4 +170,10 @@ This tool provides educational insights only. It is not SEBI-registered financia
 
 Built for **ET AI Hackathon 2026**
 *Avataar.ai × Unstop × Economic Times*
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License.
 
