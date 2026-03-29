@@ -82,7 +82,7 @@ Supervisor Agent
 ### Installation
 
 ```bash
-git clone https://github.com/your-username/ai-money-mentor.git
+git clone git clone https://github.com/DSJamwal2004/ai-money-mentor.git
 cd ai-money-mentor
 npm install
 npm run dev
