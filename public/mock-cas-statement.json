@@ -1,0 +1,67 @@
+{
+  "investor": {
+    "name": "Rahul Sharma",
+    "pan": "ABCDE1234F",
+    "email": "rahul@example.com",
+    "mobile": "9876543210",
+    "address": "Pune, Maharashtra"
+  },
+  "statement_period": {
+    "from": "2022-01-01",
+    "to": "2024-12-31"
+  },
+  "file_type": "CAMS",
+  "folios": [
+    {
+      "amc": "Mirae Asset",
+      "schemes": [
+        {
+          "scheme": "Mirae Asset Large Cap Fund - Direct Growth",
+          "category": "Large Cap",
+          "units": 340.5,
+          "nav": 98.45,
+          "transactions": [
+            { "type": "sip", "amount": 5000, "date": "2022-01-10" },
+            { "type": "sip", "amount": 5000, "date": "2022-02-10" },
+            { "type": "sip", "amount": 5000, "date": "2022-03-10" },
+            { "type": "sip", "amount": 5000, "date": "2022-04-10" },
+            { "type": "sip", "amount": 5000, "date": "2022-05-10" },
+            { "type": "sip", "amount": 5000, "date": "2022-06-10" }
+          ]
+        }
+      ]
+    },
+    {
+      "amc": "Parag Parikh",
+      "schemes": [
+        {
+          "scheme": "Parag Parikh Flexi Cap Fund - Direct Growth",
+          "category": "Flexi Cap",
+          "units": 210.2,
+          "nav": 72.3,
+          "transactions": [
+            { "type": "purchase", "amount": 10000, "date": "2022-01-15" },
+            { "type": "sip", "amount": 3000, "date": "2022-02-15" },
+            { "type": "sip", "amount": 3000, "date": "2022-03-15" }
+          ]
+        }
+      ]
+    },
+    {
+      "amc": "Axis",
+      "schemes": [
+        {
+          "scheme": "Axis Nifty 50 Index Fund - Direct Growth",
+          "category": "Index",
+          "units": 500.0,
+          "nav": 41.2,
+          "transactions": [
+            { "type": "sip", "amount": 2000, "date": "2022-03-01" },
+            { "type": "sip", "amount": 2000, "date": "2022-04-01" },
+            { "type": "sip", "amount": 2000, "date": "2022-05-01" }
+          ]
+        }
+      ]
+    }
+  ]
+}
