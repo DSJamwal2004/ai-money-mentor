@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, recurring, transactions } from "@/db/schema";
 import { merchantKey } from "@/lib/categories";
@@ -14,21 +14,23 @@ export async function postDue(userId: string, today: ISODate) {
     .from(recurring).where(and(eq(recurring.userId, userId), isNull(recurring.pausedAt)));
   const due = rules.filter((r) => { const next = occurrence(r.startsOn, r.frequency, r.posted); return next <= today && (!r.endsOn || next <= r.endsOn); });
   if (!due.length) return 0;
+  // One statement each to lock, insert and update, however many rules are due: the database may be a long way away.
   return db.transaction(async (tx) => {
-    let count = 0;
-    for (const { id } of due) {
-      const [r] = await tx.select().from(recurring).where(eq(recurring.id, id)).for("update");
-      if (!r || r.pausedAt) continue;
-      const rows: (typeof transactions.$inferInsert)[] = [];
+    const locked = await tx.select().from(recurring).where(inArray(recurring.id, due.map((r) => r.id))).orderBy(asc(recurring.id)).for("update");
+    const rows: (typeof transactions.$inferInsert)[] = [];
+    const posted: { id: string; n: number }[] = [];
+    for (const r of locked) {
+      if (r.pausedAt) continue;
       let n = r.posted;
       for (let d = occurrence(r.startsOn, r.frequency, n); d <= today && (!r.endsOn || d <= r.endsOn); d = occurrence(r.startsOn, r.frequency, ++n))
         rows.push({ userId, categoryId: r.categoryId, kind: r.kind, amountPaise: r.amountPaise, occurredOn: d, description: r.description, merchantKey: merchantKey(r.description), method: r.method, source: "recurring", recurringId: r.id });
-      if (!rows.length) continue;
-      await tx.insert(transactions).values(rows).onConflictDoNothing();
-      await tx.update(recurring).set({ posted: n }).where(eq(recurring.id, r.id));
-      count += rows.length;
+      if (n > r.posted) posted.push({ id: r.id, n });
     }
-    return count;
+    if (!rows.length) return 0;
+    for (let k = 0; k < rows.length; k += 1000) await tx.insert(transactions).values(rows.slice(k, k + 1000)).onConflictDoNothing();
+    const counts = sql.join(posted.map((p) => sql`when ${p.id}::uuid then ${p.n}::int`), sql` `);
+    await tx.update(recurring).set({ posted: sql`case ${recurring.id} ${counts} end` }).where(inArray(recurring.id, posted.map((p) => p.id)));
+    return rows.length;
   });
 }
 
