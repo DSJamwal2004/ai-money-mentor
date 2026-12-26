@@ -3,7 +3,7 @@ import { payoff } from "@/lib/finance/debts";
 import { compound, futureValue, inToday, monthlyForTarget, monthsToTarget, project, retirement, sipValue } from "@/lib/finance/growth";
 import { healthScore, type HealthInput } from "@/lib/finance/health";
 import { amortise, emi, prepaymentEffect } from "@/lib/finance/loan";
-import { median, projectMonth, unusual } from "@/lib/finance/stats";
+import { median, percentChange, projectMonth, unusual } from "@/lib/finance/stats";
 import { compareRegimes, hraExemption, taxOn, type TaxInput } from "@/lib/finance/tax";
 
 describe("loans", () => {
@@ -171,4 +171,9 @@ describe("health score", () => {
     expect(JSON.stringify(r)).not.toContain("NaN");
   });
   it("marks costly debt down", () => expect(healthScore({ ...input, highestDebtRate: 42 }).dimensions.find((d) => d.key === "debt")!.score).toBe(75));
+});
+
+describe("percent change", () => {
+  it("has no answer when there is nothing to compare with", () => expect(percentChange(500, 0)).toBeNull());
+  it("is measured against the earlier value", () => expect(percentChange(150, 100)).toBe(50));
 });

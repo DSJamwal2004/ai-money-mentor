@@ -66,7 +66,7 @@ function Frame({ user, children }: { user: { name: string; demo: boolean }; chil
         <header className="flex items-center justify-between px-4 pt-4 lg:hidden"><Link href="/dashboard"><Logo /></Link><button type="button" onClick={add} aria-label="Add entry" className={buttonClass("primary", "!px-3")}><Plus size={20} aria-hidden /></button></header>
         {user.demo && (
           <p className="mx-4 mt-4 rounded-[10px] bg-warn-tint px-4 py-2.5 text-warn sm:mx-6 lg:mx-8">
-            <strong className="font-semibold">Demo with made-up data.</strong> Only you can see it, and it is deleted within 24 hours. <Link href="/signup" className="font-semibold underline underline-offset-4">Create an account</Link> to use your own.
+            <strong className="font-semibold">Demo with made-up data.</strong> Only you can see it, and it expires after 24 hours. <Link href="/signup" className="font-semibold underline underline-offset-4">Create an account</Link> to use your own.
           </p>
         )}
         <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-14 lg:pt-8">{children}</main>

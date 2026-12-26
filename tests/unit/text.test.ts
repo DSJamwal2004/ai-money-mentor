@@ -4,7 +4,7 @@ import { checkFigures, collectFacts, extractFigures } from "@/lib/ai/grounding";
 import { guessCategoryName, merchantKey } from "@/lib/categories";
 import { parseCSV, parseDate, readStatement, toCSV } from "@/lib/csv";
 import { addMonths, financialYear, isISODate, monthsUntil, occurrence, today } from "@/lib/dates";
-import { formatCompact, formatINR, parseAmount } from "@/lib/money";
+import { formatCompact, formatINR, parseAmount, toPaise } from "@/lib/money";
 import { parseQuickEntry } from "@/lib/quick-add";
 
 describe("money", () => {
@@ -88,4 +88,9 @@ describe("rows without a readable date", () => {
     expect(r.rows).toHaveLength(1);
     expect(r.errors.map((e) => e.line)).toEqual([3, 4]);
   });
+});
+
+describe("rupees to paise", () => {
+  // 1.15 × 100 is 114.99999999999999 in floating point.
+  it.each([[1.15, 115], [0.29, 29], [1234.56, 123456], [-4.35, -435]])("₹%d is %d paise", (rupees, paise) => expect(toPaise(rupees)).toBe(paise));
 });
