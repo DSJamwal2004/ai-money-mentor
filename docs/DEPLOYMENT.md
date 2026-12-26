@@ -4,7 +4,7 @@ The old site was static. This version needs a database, so **set `DATABASE_URL` 
 
 ## 1. Create a database
 
-Any PostgreSQL works. Neon has a free plan; check its current limits. Choose the region closest to the Vercel function region (Project settings, Functions). Copy two addresses: pooled and direct.
+Any PostgreSQL works. Neon has a free plan; check its current limits. Put it in Singapore, because `vercel.json` runs the functions there (`sin1`). To use another region, change both: each page makes several queries, so a distant database makes every page slow. Copy two addresses: pooled and direct.
 
 ## 2. Set environment variables in Vercel
 
