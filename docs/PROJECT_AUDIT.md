@@ -45,10 +45,13 @@ salaried earners) are sound. The implementation does not support the claims made
 
 `npm audit` on the original lockfile: 14 advisories (1 critical, 6 high, 6 moderate, 1 low).
 
-## Not verified
+## Live site check
 
-The live site (`ai-money-mentor-sooty.vercel.app`) could not be reached during the audit because the build
-environment's network policy blocks that host. Findings are from the source and a local production build.
+Checked on 26 December 2026 at `ai-money-mentor-sooty.vercel.app`, after the rebuild was finished.
+
+- It serves the hackathon version audited here.
+- Opening `/tax` directly returns 404; the page works only through links inside the app.
+- Defect C1 is reproducible there: ₹12.75 lakh shows ₹0 tax and ₹12.76 lakh shows ₹62,556.
 
 ## Verdict: rebuild
 
