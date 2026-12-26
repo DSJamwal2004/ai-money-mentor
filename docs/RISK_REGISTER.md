@@ -10,6 +10,6 @@
 | R6 | Prompt injection through transaction descriptions | Medium | Tools are read-only; the mentor can only *propose* a change, which the user must confirm | Mitigated |
 | R7 | Credential stuffing | Medium | Per-account and per-address rate limits, constant-work login | Mitigated |
 | R8 | No password reset or email verification | Medium | Documented; needs a mail provider | Open |
-| R9 | Merging to `main` replaces the static site with an app that needs a database | High | Work stays on a branch; deployment checklist in `DEPLOYMENT.md` | Open until deployed |
+| R9 | Deploying to production without a database | High | The build stops before publishing if `DATABASE_URL` is missing, so the old site stays up; checklist in `DEPLOYMENT.md` | Open until deployed |
 | R10 | AI usage cost | Medium | No key by default; daily per-user message cap; bounded tool rounds | Mitigated |
 | R11 | Demo accounts pile up | Low | Expire after 24 hours; removed when new demos start | Mitigated |

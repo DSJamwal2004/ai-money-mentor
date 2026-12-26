@@ -1,179 +1,76 @@
-# 🤖 AI Money Mentor — ET AI Hackathon 2026
+# AI Money Mentor
 
-> **Problem Statement 9** — AI-powered personal finance mentor that turns confused savers into confident investors.
+A budgeting and money-education app for people in India. It sets your bills aside first, tells you what is left to spend, and answers questions from your own records.
 
-## 🌐 Live Demo
+![Overview: what is left this month, spending by category and things worth a look](docs/screenshots/overview.png)
 
-https://ai-money-mentor-sooty.vercel.app
+**Live site:** https://ai-money-mentor-sooty.vercel.app (shows the original hackathon version until this one is [deployed](docs/DEPLOYMENT.md))
 
-## 🎥 Demo Video
+## What it does
 
-https://drive.google.com/file/d/1uDfmjqPjY2qxdXPOcbgdyZA954uN2GAE/view?usp=sharing
+| | |
+|---|---|
+| **Overview** | What is left this month and per day, after every scheduled bill |
+| **Entries** | Type `450 swiggy yesterday`, or import a bank CSV with category suggestions, duplicate detection and undo |
+| **Budgets** | Monthly limits with a month-end projection, so the warning comes early |
+| **Goals and recurring** | Monthly amount needed, pace, emergency fund sizing; rent, salary and SIPs that record themselves |
+| **Plan** | What-if, loan EMI and prepayment, savings growth, targets, debt payoff, retirement, old and new tax regimes |
+| **Mentor** | Questions in plain English, answered from your data with sources, follow-ups and suggestions you confirm |
+| **Your data** | Export everything, delete everything |
 
-[![ET AI Hackathon 2026](https://img.shields.io/badge/ET%20AI%20Hackathon-2026-gold)](#)
-[![React](https://img.shields.io/badge/React-18-blue)](#)
-[![Vite](https://img.shields.io/badge/Vite-5-purple)](#)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-cyan)](#)
+<p>
+  <img src="docs/screenshots/mentor.png" alt="The mentor answers with figures, sources and a budget suggestion" width="70%">
+  <img src="docs/screenshots/phone-dark.png" alt="The overview on a phone in dark mode" width="25%">
+</p>
 
----
+## What makes the mentor different
 
-## 📌 Problem
+- **Tested code does the maths.** The mentor calls 20 read-only tools that use the same functions as the pages.
+- **Figures are checked.** Every rupee amount and percentage a language model writes is compared with those results. Anything unmatched is sent back once, then flagged to the user.
+- **A model is optional.** Without a key or the user's consent, a built-in engine answers. No data leaves the server.
 
-**95% of Indians don't have a financial plan.** Financial advisors cost ₹25,000+/year and serve only HNIs. The average Indian is left to navigate SIPs, tax regimes, insurance, and retirement planning alone.
+Details and limits: [docs/AI.md](docs/AI.md).
 
----
+## Run it
 
-## 💡 Solution
-
-AI Money Mentor is a **multi-agent AI system** that provides:
-
-* Instant financial health scoring
-* FIRE (Financial Independence, Retire Early) planning
-* Smart tax optimization
-* Portfolio analysis with actionable insights
-
-👉 All powered by autonomous agents — no financial expertise required.
-
----
-
-## 🧠 Multi-Agent Architecture
-
-This system uses **autonomous agents that execute financial workflows without human intervention.**
-
-```
-Supervisor Agent
-├── Financial Planning Agent  → Health Score, FIRE calculations
-├── Tax Agent                 → Regime comparison, deductions
-├── Data Parsing Agent        → CAS/Form 16 parsing
-└── Compliance Agent          → Guardrails & disclaimers
-```
-
----
-
-## ✨ Features
-
-| Feature               | Description                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| 💰 Money Health Score | 5-minute onboarding → score across emergency, insurance, investments, debt, savings, tax |
-| 🔥 FIRE Planner       | Calculates retirement corpus, SIP requirements, and growth projections                   |
-| 🧮 Tax Wizard         | FY 2025–26 Old vs New regime comparison with savings insights                            |
-| 📊 Portfolio X-Ray    | Upload CAMS JSON → XIRR, allocation analysis, rebalancing suggestions                    |
-
----
-
-## 💥 Impact at Scale
-
-* 1 Million users (Year 1)
-* ₹2,000 average monthly savings per user
-* ₹2,400 Crore recovered annually
-* ₹1,000 Crore tax savings
-
-👉 **Total Impact: ₹6,300 Crore unlocked annually**
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-* Node.js 18+
-* npm or yarn
-
-### Installation
+You need Node 22 and Docker (or your own PostgreSQL).
 
 ```bash
-git clone https://github.com/DSJamwal2004/ai-money-mentor.git
-cd ai-money-mentor
-npm install
-npm run dev
+git clone https://github.com/DSJamwal2004/ai-money-mentor.git && cd ai-money-mentor
 ```
-
-Open http://localhost:5173 in your browser.
-
----
-
-### Build for Production
 
 ```bash
-npm run build
-npm run preview
+npm install && cp .env.example .env.local && docker compose up -d --wait
 ```
-
----
-
-## 🌐 Deploy in 2 Minutes
-
-### Vercel (Recommended)
 
 ```bash
-npm install -g vercel
-vercel --prod
+DATABASE_URL=postgres://amm:amm@localhost:5432/amm npm run db:migrate && npm run dev
 ```
 
----
+Open http://localhost:3000 and choose **Open the demo** for a private account with made-up data.
 
-## 📁 Project Structure
+## Built with
 
-```
-ai-money-mentor/
-├── src/
-│   ├── agents/
-│   ├── components/
-│   ├── pages/
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-├── public/
-├── index.html
-├── package.json
-├── vite.config.js
-└── tailwind.config.js
-```
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL, Drizzle, Zod, Recharts, Vitest and Playwright.
 
----
+## Documentation
 
-## 📐 Documentation
+| | |
+|---|---|
+| [Architecture](ARCHITECTURE.md) | Structure, decisions, security, known limits |
+| [Database](docs/DATABASE.md) | Tables, rules, migrations |
+| [API](docs/API.md) | Endpoints and errors |
+| [Mentor](docs/AI.md) | Tools, figure checks, providers |
+| [Testing](docs/TESTING.md) | Suites and where expected values come from |
+| [Deployment](docs/DEPLOYMENT.md) | Vercel steps, checks, rollback |
+| [Project audit](docs/PROJECT_AUDIT.md), [plan](docs/IMPLEMENTATION_PLAN.md), [risks](docs/RISK_REGISTER.md) | How the rebuild was decided |
 
-* 📄 Architecture → [ARCHITECTURE.md](./ARCHITECTURE.md)
-* 💹 Impact Model → [IMPACT_MODEL.md](./IMPACT_MODEL.md)
-* 🎬 Demo Script → [DEMO_SCRIPT.md](./DEMO_SCRIPT.md)
+## Origin
 
----
+Started at the ET AI Hackathon 2026 as a set of browser-only calculators ([demo video](https://drive.google.com/file/d/1uDfmjqPjY2qxdXPOcbgdyZA954uN2GAE/view?usp=sharing), code at revision `6479303`). This version is a full rebuild; the audit explains why.
 
-## 🛠️ Tech Stack
+## Please note
 
-* Frontend: React + Vite + Tailwind CSS
-* Charts: Recharts
-* Routing: React Router
-* Icons: Lucide React
-* Agent Logic: Simulated multi-agent architecture (Claude-ready)
+Educational information, not financial, investment or tax advice. AI Money Mentor is not a SEBI-registered adviser, does not connect to bank accounts and does not move money. Projections are estimates and returns are never guaranteed.
 
----
-
-## 🏆 Why This Solution Stands Out
-
-* Multi-agent autonomous execution (not just a chatbot)
-* Real financial calculations with actionable outputs
-* Quantifiable impact at scale (₹6,300 Cr)
-* Fully working deployed prototype
-* Designed specifically for Indian financial ecosystem
-
----
-
-## ⚠️ Disclaimer
-
-This tool provides educational insights only. It is not SEBI-registered financial advice. Please consult a qualified advisor before making financial decisions.
-
----
-
-## 👨‍💻 Team
-
-Built for **ET AI Hackathon 2026**
-*Avataar.ai × Unstop × Economic Times*
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
-
+[MIT licence](LICENSE)
