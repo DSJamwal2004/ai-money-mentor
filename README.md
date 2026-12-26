@@ -4,7 +4,7 @@ A budgeting and money-education app for people in India. It sets your bills asid
 
 ![Overview: what is left this month, spending by category and things worth a look](docs/screenshots/overview.png)
 
-**Live site:** https://ai-money-mentor-sooty.vercel.app (shows the original hackathon version until this one is [deployed](docs/DEPLOYMENT.md))
+**Live site:** https://ai-money-mentor-sooty.vercel.app (choose **Open the demo** to try it without an account)
 
 ## What it does
 
