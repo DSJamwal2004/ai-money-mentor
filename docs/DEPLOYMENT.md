@@ -1,6 +1,6 @@
 # Deployment (Vercel + PostgreSQL)
 
-The old site was static. This version needs a database, so **set `DATABASE_URL` in Vercel before the first production deployment.** Without it the build stops at the migration step, and Vercel keeps serving the previous deployment.
+The app needs a database, so **set `DATABASE_URL` in Vercel before the first production deployment.** Without it the build stops at the migration step, and Vercel keeps serving the previous deployment.
 
 ## 1. Create a database
 
