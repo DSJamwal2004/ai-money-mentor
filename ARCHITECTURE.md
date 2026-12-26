@@ -1,268 +1,76 @@
-# 🏗️ Architecture Document — AI Money Mentor
+# Architecture
 
-**ET AI Hackathon 2026 | Problem Statement 9**
-
----
-
-## System Overview
-
-AI Money Mentor uses a **Supervisor Pattern multi-agent architecture**. A central Supervisor Agent receives user requests, routes them to specialized sub-agents, and returns consolidated responses to the UI.
-
----
-
-## 🔁 Autonomous Execution
-
-All agents operate independently once triggered by the Supervisor Agent.
-No manual intervention is required — each agent computes, validates, and returns results automatically, simulating real-world agentic AI workflows.
-
----
-
-## Agent Roles
-
-| Agent                        | Responsibility                                            | Key Functions                                    |
-| ---------------------------- | --------------------------------------------------------- | ------------------------------------------------ |
-| **Supervisor Agent**         | Orchestrates all tasks; single entry point from UI        | `dispatch(task, payload)`                        |
-| **Financial Planning Agent** | Computes health scores and FIRE projections               | `computeMoneyHealthScore()`, `computeFIREPlan()` |
-| **Tax Agent**                | Handles FY 2025-26 regime comparison & deduction logic    | `computeComparison()`, `calculateTax()`          |
-| **Data Parsing Agent**       | Parses CAMS / KFintech CAS JSON statements                | `parseCASData()`, `getMockCASData()`             |
-| **Compliance Agent**         | Validates outputs against risk rules; appends disclaimers | `validate()`                                     |
-
----
-
-## 🧠 Why Multi-Agent Architecture?
-
-* Separation of concerns (each agent handles a specific domain)
-* Improved reliability via Compliance Agent guardrails
-* Easy extensibility — new agents can be added without modifying core logic
-* Enables future parallel execution (Antigravity-style orchestration)
-
----
-
-## Architecture Diagram (Mermaid)
+One Next.js application serves the pages, the JSON API and the mentor. PostgreSQL is the only other required service.
 
 ```mermaid
-flowchart TD
-    UI[React Frontend]
-    UI -->|user input| SA[Supervisor Agent]
-
-    SA -->|money_health| FPA[Financial Planning Agent]
-    SA -->|fire_plan| FPA
-    SA -->|tax_comparison| TA[Tax Agent]
-    SA -->|parse_portfolio| DPA[Data Parsing Agent]
-    SA -->|compliance_check| CA[Compliance Agent]
-
-    FPA -->|health score + suggestions| SA
-    TA -->|tax diff + suggestions| SA
-    DPA -->|parsed holdings + XIRR| SA
-    CA -->|warnings + disclaimer| SA
-
-    SA -->|final result| UI
-
-    style SA fill:#D97706,color:#fff
-    style FPA fill:#10B981,color:#fff
-    style TA fill:#3B82F6,color:#fff
-    style DPA fill:#8B5CF6,color:#fff
-    style CA fill:#EF4444,color:#fff
+flowchart TB
+  subgraph Browser
+    UI[React components]
+  end
+  subgraph Next.js server
+    Pages[Server-rendered pages]
+    API["/api/v1 routes via route()"]
+    Mentor[Mentor: tools, grounding, providers]
+    Core["Analytics and recurring (src/server)"]
+    Fin["Finance library (src/lib/finance)"]
+  end
+  DB[(PostgreSQL)]
+  LLM[Language model, optional]
+  UI --> API
+  Pages --> Core
+  API --> Core
+  API --> Mentor
+  Mentor --> Core
+  Mentor --> Fin
+  UI --> Fin
+  Core --> Fin
+  Core --> DB
+  Mentor -.-> LLM
 ```
 
----
+| Path | Holds |
+|---|---|
+| `src/lib` | Pure code with no I/O: money, dates, CSV, quick entry, finance maths, figure checking, shared Zod schemas |
+| `src/db` | Drizzle schema and connection |
+| `src/server` | Everything that touches the database or secrets; marked `server-only` |
+| `src/app/api/v1` | Thin route handlers |
+| `src/app/(app)`, `src/components` | Pages and interface |
 
-## Data Flow
+## Decisions that shape the code
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI as React UI
-    participant Sup as Supervisor Agent
-    participant FPA as Financial Planning Agent
-    participant CA as Compliance Agent
+**Money is integer paise.** Rupees exist only in forms, display and mentor tools. Dates are `YYYY-MM-DD` strings, and "today" is the date in India, whatever the server's time zone.
 
-    User->>UI: Submits financial form
-    UI->>Sup: dispatch("money_health", payload)
-    Sup->>FPA: computeMoneyHealthScore(payload)
-    FPA-->>Sup: { scores, overall, suggestions }
-    Sup->>CA: validate({ equity_pct, emergency_months })
-    CA-->>Sup: { approved, warnings }
-    Sup-->>UI: Combined result
-    UI->>User: Score ring + suggestions + disclaimer
-```
+**One place for each number.** The overview, the API and the mentor call the same functions in `src/server/analytics.ts`, so they cannot disagree.
 
----
+**Money set aside is not spending.** Categories belong to needs, wants or "set aside" (SIPs, deposits). The last group reduces what is left to spend but is not counted as spending.
 
-## 🔄 Example User Flow
+**Left to spend** = income received and due − spending − money set aside − scheduled payments still to come. With no income this month, the average of recent months is used and labelled.
 
-1. User enters financial data in UI
-2. Supervisor Agent interprets request
-3. Financial Planning Agent computes results
-4. Compliance Agent validates outputs
-5. Final response is rendered instantly in UI
+**Recurring payments post when the app is opened,** not by a scheduler. A row lock and a unique index on (rule, date) make concurrent posting safe.
 
-👉 End-to-end execution completes in under 2 seconds
+**Budgets are "from this month on".** Changing a limit leaves earlier months as they were.
 
----
+## Security
 
-## Feature-to-Agent Mapping
+| Concern | Measure |
+|---|---|
+| Passwords | argon2id (19 MiB, 2 passes); login does equal work for unknown accounts |
+| Sessions | Random 256-bit token, stored only as a SHA-256 hash; HttpOnly, SameSite=Lax, Secure on HTTPS; 30 days sliding; password change ends other sessions |
+| Isolation | Every query filters on the session's user; foreign keys on `(user_id, category_id, kind)` reject cross-user references in the database itself |
+| Cross-site requests | SameSite cookie, `Origin` and `Sec-Fetch-Site` checks on every write |
+| Scripts | Content Security Policy with a nonce per page, no `unsafe-inline` or `unsafe-eval` for scripts |
+| Input | Zod validation, body size limits, parameterised SQL |
+| Files | CSV only, 1 MB and 5,000 rows, parsed as text and never stored; exports neutralise spreadsheet formulas |
+| Abuse | Rate limits stored in PostgreSQL, so they hold across server instances |
+| Logs | Structured, without amounts, descriptions, questions or credentials |
+| Data rights | Full JSON and CSV export; account deletion cascades to every table |
 
-```
-Money Health Score
-└── Supervisor → Financial Planning Agent → Compliance Agent
+Rate limits identify signed-out visitors by the first `X-Forwarded-For` address. Vercel sets this header itself. Behind another proxy, make sure clients cannot set it.
 
-FIRE Planner
-└── Supervisor → Financial Planning Agent
+## Known limits
 
-Tax Wizard
-└── Supervisor → Tax Agent
-
-Portfolio X-Ray
-└── Supervisor → Data Parsing Agent → Compliance Agent
-```
-
----
-
-## Data Schemas
-
-### CAS Statement (casparser standard)
-
-```json
-{
-  "investor": { "name": "...", "pan": "...", "email": "..." },
-  "folios": [
-    {
-      "amc": "Mirae Asset",
-      "schemes": [
-        {
-          "scheme": "Mirae Asset Large Cap Fund - Direct Growth",
-          "category": "Large Cap",
-          "units": 340.5,
-          "nav": 98.45,
-          "transactions": [
-            { "type": "sip", "amount": 5000, "date": "2022-01-10" }
-          ]
-        }
-      ]
-    }
-  ]
-}
-```
-
-### Health Score Payload
-
-```json
-{
-  "income": 80000,
-  "expenses": 40000,
-  "emi": 10000,
-  "savings": 200000,
-  "investments": 300000,
-  "emergencyFund": 150000,
-  "insuranceCover": 5000000
-}
-```
-
-### Tax Comparison Payload
-
-```json
-{
-  "grossSalary": 1200000,
-  "investments": {
-    "sec80C": 100000,
-    "sec80D": 15000,
-    "hra": 120000,
-    "nps": 30000
-  }
-}
-```
-
----
-
-## Health Score Dimensions & Weights
-
-| Dimension      | Weight | Benchmark             |
-| -------------- | ------ | --------------------- |
-| Emergency Fund | 20%    | 6× monthly expenses   |
-| Insurance      | 15%    | 10× annual income     |
-| Investments    | 20%    | 2× annual income      |
-| Debt Health    | 20%    | EMI < 30% of income   |
-| Savings Rate   | 20%    | ≥ 20% of income       |
-| Tax Efficiency | 5%     | Optimal regime chosen |
-
----
-
-## FIRE Calculation Logic
-
-```
-FIRE Number = (Monthly Expenses × inflation^years) × 12 × 25
-Monthly SIP = [FIRE Number - existing corpus × (1+r)^years] × r / [(1+r)^n - 1]
-
-Where:
-  r = 12% annual return
-  n = years × 12 months
-  Inflation = 6% p.a.
-```
-
----
-
-## Tax Slab Logic (FY 2025-26)
-
-### New Regime (Default)
-
-| Income Range       | Rate                  |
-| ------------------ | --------------------- |
-| 0 – ₹4L            | 0%                    |
-| ₹4L – ₹8L          | 5%                    |
-| ₹8L – ₹12L         | 10%                   |
-| ₹12L – ₹16L        | 15%                   |
-| ₹16L – ₹20L        | 20%                   |
-| ₹20L – ₹24L        | 25%                   |
-| Above ₹24L         | 30%                   |
-| Section 87A        | Income ≤ ₹12L → 0 tax |
-| Standard Deduction | ₹75,000               |
-
-### Old Regime
-
-| Income Range | Rate |
-| ------------ | ---- |
-| 0 – ₹2.5L    | 0%   |
-| ₹2.5L – ₹5L  | 5%   |
-| ₹5L – ₹10L   | 20%  |
-| Above ₹10L   | 30%  |
-
----
-
-## Error Handling
-
-* Compliance Agent validates all outputs
-* Safe fallback for invalid inputs
-* JSON parsing errors handled gracefully
-* UI includes loading states for async simulation
-
----
-
-## 📈 Scalability
-
-* Stateless agents enable horizontal scaling
-* API-based execution supports parallel processing
-* Ready for LLM integration (Claude, Gemini)
-
----
-
-## 🔮 Future Extensions
-
-* Real-time market data integration
-* Bank account aggregation (AA framework)
-* Claude API for conversational finance
-* Voice-based assistant
-
----
-
-## Technology Choices
-
-| Layer       | Choice                    | Reason                  |
-| ----------- | ------------------------- | ----------------------- |
-| Frontend    | React + Vite              | Fast development        |
-| Styling     | Tailwind CSS              | Rapid UI building       |
-| Charts      | Recharts                  | Financial visualization |
-| Routing     | React Router              | SPA navigation          |
-| Agent Logic | Modular JavaScript agents | Lightweight, extensible |
-| Deployment  | Vercel                    | Instant deployment      |
-
+- No email verification or password reset, because that needs a mail provider.
+- One currency (INR) and one user per account.
+- CSV import only; PDF and Excel statements must be converted first.
+- Duplicate detection compares date, amount and merchant, so the same payment described differently by two sources is not recognised.
+- Expired demo accounts are removed the next time someone signs in or opens a demo.
